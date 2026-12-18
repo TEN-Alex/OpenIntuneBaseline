@@ -24,7 +24,7 @@ Both policies follow **Level 2 (enterprise enhanced data protection)** of Micros
 2. **Basics:** enter the exact **Name** from the table above, and paste the `OIBID:...` value into **Description**.
 3. **Apps:**
    - **Target to apps on all device types:** **Yes** (`targetedAppManagementLevels: unspecified`).
-   - **Target policy to:** **All Microsoft Apps** (`appGroupType: allMicrosoftApps`).
+   - **Target policy to:** **Microsoft Apps** (older portal label: *All Microsoft Apps*; `appGroupType: allMicrosoftApps`).
    - Don't add apps one by one. Microsoft maintains this list, and Intune fills in the JSON `apps` array automatically (40 iOS apps and 39 Android apps at export time; the iOS list includes an odd `wefwef` bundle ID). Don't add custom apps.
 4. Configure **Data protection**, **Access requirements** and **Conditional launch** using the tables below.
 5. **Scope tags:** Default.
@@ -88,7 +88,7 @@ Both policies follow **Level 2 (enterprise enhanced data protection)** of Micros
 | Work or school account credentials for access | **Not required** | `organizationalCredentialsRequired: false` |
 | Recheck the access requirements after (minutes of inactivity) | `30` | `periodOnlineBeforeAccessCheck: PT30M` |
 
-### Conditional launch
+### Conditional launch: App conditions
 Add each row from the **Select one** dropdown.
 
 | Setting | Value | Action | JSON |
@@ -97,9 +97,19 @@ Add each row from the **Select one** dropdown.
 | Offline grace period | `10080` | **Block access (minutes)** | `periodOfflineBeforeAccessCheck: P7D` |
 | Offline grace period | `30` | **Wipe data (days)** | `periodOfflineBeforeWipeIsEnforced: P30D` |
 | Disabled account | — | **Block access** | `appActionIfUnableToAuthenticateUser: block` |
+
+### Conditional launch: Device conditions
+| Setting | Value | Action | JSON |
+|---|---|---|---|
 | Jailbroken/rooted devices | — | **Wipe data** *(Level 3)* | `deviceComplianceRequired: true`, `appActionIfDeviceComplianceRequired: wipe` |
 
-Don't add Min/Max OS version, Min app version, Min SDK version, Device model(s), Max allowed device threat level or Non-working time. They're all null or `notConfigured` in the JSON. `appActionIfIosDeviceModelNotAllowed: block` and `mobileThreatDefenseRemediationAction: block` are just defaults with no value attached.
+Jailbroken/rooted devices is the **only** device condition, so leave the blank **Select one** row empty. If you picked another setting (for example *Min OS version*) by mistake, the wizard shows "The value must not be empty". Remove that row with **… → Delete**.
+
+Don't add any of these. They're all null or `notConfigured` in the JSON:
+- App conditions: Min app version, Min SDK version, Non-working time
+- Device conditions: Min/Max OS version, Device model(s), Max allowed device threat level
+
+OIB leaves Min OS version out on purpose and maintains it with [IntuneComplianceMaintainer](https://github.com/SkipToTheEndpoint/IntuneComplianceMaintainer). `appActionIfIosDeviceModelNotAllowed: block` and `mobileThreatDefenseRemediationAction: block` are just defaults with no value attached.
 
 ---
 
